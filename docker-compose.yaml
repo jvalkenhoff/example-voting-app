@@ -1,0 +1,34 @@
+version: 3.8
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - 6379:6379
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - 5432:5432
+
+  worker:
+    image: jvalkenhoff/examplevotingapp:latest
+    container_name: worker
+    depends_on:
+      - redis
+      - postgres
+    environment:
+      # Postgres options (map to PostgresOptions)
+      - Postgres__Host=postgres # service name = hostname
+      - Postgres__Port=5432
+      - Postgres__Database=voting
+      - Postgres__Username=voting_user
+      - Postgres__Password=voting_pass
+
+      # Redis options (map to RedisOptions)
+      - Redis__Host=redis # service name = hostname
+      - Redis__Port=6379
